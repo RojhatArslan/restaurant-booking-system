@@ -21,14 +21,14 @@
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
-        <div class="container">
-            <div class="d-flex align-items-center">
-                <img src="{% static 'BookEasy Logo with Abstract Checkmark.png' %}" alt="BookEasy" class="brand-logo me-2">
-                <span class="brand-name me-4">BookEasy</span>
-            </div>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid px-3">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+                <img src="{% static 'BookEasy Logo with Abstract Checkmark.png' %}" alt="BookEasy" class="brand-logo">
+                <span class="brand-name">BookEasy</span>
+            </a>
             
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             
@@ -53,7 +53,7 @@
                             <a class="nav-link" href="{% url 'admin:index' %}">Admin</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'staff_dashboard' %}">Staff Dashboard</a>
+                            <a class="nav-link" href="{% url 'staff_dashboard' %}">Staff</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -61,21 +61,21 @@
                 <ul class="navbar-nav">
                     {% if user.is_authenticated %}
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
-                                <i class="fas fa-user"></i> {{ user.username }}
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user me-1"></i>{{ user.username }}
                             </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="{% url 'user_dashboard' %}">My Dashboard</a></li>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'user_dashboard' %}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{% url 'user_logout' %}">Logout</a></li>
+                                <li><a class="dropdown-item" href="{% url 'user_logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
                             </ul>
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'user_login' %}">Login</a>
+                            <a class="nav-link" href="{% url 'user_login' %}"><i class="fas fa-sign-in-alt me-1"></i>Login</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'register' %}">Register</a>
+                            <a class="nav-link" href="{% url 'register' %}"><i class="fas fa-user-plus me-1"></i>Register</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -84,8 +84,10 @@
     </nav>
 
     <!-- Main Content -->
-    <main>
-        {% block content %}{% endblock %}
+    <main class="flex-grow-1">
+        <div class="container-fluid px-3 py-4">
+            {% block content %}{% endblock %}
+        </div>
     </main>
 
     <!-- Footer -->
