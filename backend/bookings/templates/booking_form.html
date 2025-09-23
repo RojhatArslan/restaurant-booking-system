@@ -246,16 +246,23 @@ class BookingCalendar {
         this.currentDate = new Date();
         this.selectedDate = null;
         this.selectedTime = null;
-        this.availableSlots = {{ slot_rows|safe }};
+        this.availableSlots = [];
         this.today = new Date();
         
         this.init();
     }
     
     init() {
+        this.loadAvailableSlots();
         this.renderCalendar();
         this.bindEvents();
         this.updateMonthDisplay();
+    }
+    
+    loadAvailableSlots() {
+        // Load available slots from the server data
+        const slotData = {{ slot_rows|safe }};
+        this.availableSlots = Array.isArray(slotData) ? slotData : [];
     }
     
     bindEvents() {
