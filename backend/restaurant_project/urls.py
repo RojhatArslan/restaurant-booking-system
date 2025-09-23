@@ -36,5 +36,12 @@ urlpatterns = [
     path('logout/', views.user_logout, name='user_logout'),
     path('dashboard/', views.user_dashboard, name='user_dashboard'),
     path('staff-dashboard/', views.staff_dashboard, name='staff_dashboard'),
+    
+    # Loyalty Program URLs
+    path('loyalty/', views.loyalty_dashboard, name='loyalty_dashboard'),
+    path('loyalty/signup/', views.loyalty_signup, name='loyalty_signup'),
+    path('loyalty/rewards/', views.rewards_catalog, name='rewards_catalog'),
+    path('loyalty/redeem/<int:reward_id>/', views.redeem_reward, name='redeem_reward'),
+    path('loyalty/admin/', views.loyalty_admin, name='loyalty_admin'),
 ]
 

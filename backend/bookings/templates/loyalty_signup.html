@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Join BookEasy Rewards{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header text-center" style="background: linear-gradient(135deg, var(--primary-500), var(--accent-400)); color: white;">
+                    <h3 class="mb-0"><i class="fas fa-crown me-2"></i>Join BookEasy Rewards</h3>
+                    <p class="mb-0 opacity-75">Start earning points and unlock exclusive benefits!</p>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Benefits Overview -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-center mb-3">Why Join BookEasy Rewards?</h5>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="benefit-icon">
+                                <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                                <h6>Earn Points</h6>
+                                <small class="text-muted">Get points for every booking</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="benefit-icon">
+                                <i class="fas fa-percentage fa-2x text-success mb-2"></i>
+                                <h6>Exclusive Discounts</h6>
+                                <small class="text-muted">Higher tiers get better discounts</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="benefit-icon">
+                                <i class="fas fa-gift fa-2x text-primary mb-2"></i>
+                                <h6>Redeem Rewards</h6>
+                                <small class="text-muted">Use points for free items</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="benefit-icon">
+                                <i class="fas fa-birthday-cake fa-2x text-info mb-2"></i>
+                                <h6>Birthday Bonuses</h6>
+                                <small class="text-muted">Extra points on your birthday</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Signup Form -->
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="first_name" class="form-label">First Name *</label>
+                                <input type="text" class="form-control" id="first_name" name="first_name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="last_name" class="form-label">Last Name *</label>
+                                <input type="text" class="form-control" id="last_name" name="last_name" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                            <div class="form-text">We'll use this to track your points and send rewards.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="date_of_birth" class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="date_of_birth" name="date_of_birth">
+                            <div class="form-text">We'll send you bonus points on your birthday!</div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>Join BookEasy Rewards
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tier Information -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Loyalty Tiers</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="tier-card text-center p-3 border rounded" style="border-color: #CD7F32 !important;">
+                                <div class="tier-icon mb-2">
+                                    <i class="fas fa-medal fa-2x" style="color: #CD7F32;"></i>
+                                </div>
+                                <h6 style="color: #CD7F32;">Bronze</h6>
+                                <small class="text-muted">0+ points</small>
+                                <ul class="list-unstyled mt-2 small">
+                                    <li>• Basic rewards</li>
+                                    <li>• 25 birthday points</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="tier-card text-center p-3 border rounded" style="border-color: #C0C0C0 !important;">
+                                <div class="tier-icon mb-2">
+                                    <i class="fas fa-medal fa-2x" style="color: #C0C0C0;"></i>
+                                </div>
+                                <h6 style="color: #C0C0C0;">Silver</h6>
+                                <small class="text-muted">200+ points</small>
+                                <ul class="list-unstyled mt-2 small">
+                                    <li>• 5% discount</li>
+                                    <li>• 50 birthday points</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="tier-card text-center p-3 border rounded" style="border-color: #FFD700 !important;">
+                                <div class="tier-icon mb-2">
+                                    <i class="fas fa-crown fa-2x" style="color: #FFD700;"></i>
+                                </div>
+                                <h6 style="color: #FFD700;">Gold</h6>
+                                <small class="text-muted">500+ points</small>
+                                <ul class="list-unstyled mt-2 small">
+                                    <li>• 10% discount</li>
+                                    <li>• Priority booking</li>
+                                    <li>• Free dessert</li>
+                                    <li>• 100 birthday points</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="tier-card text-center p-3 border rounded" style="border-color: #E5E4E2 !important;">
+                                <div class="tier-icon mb-2">
+                                    <i class="fas fa-gem fa-2x" style="color: #E5E4E2;"></i>
+                                </div>
+                                <h6 style="color: #E5E4E2;">Platinum</h6>
+                                <small class="text-muted">1000+ points</small>
+                                <ul class="list-unstyled mt-2 small">
+                                    <li>• 15% discount</li>
+                                    <li>• Priority booking</li>
+                                    <li>• Free dessert</li>
+                                    <li>• 200 birthday points</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.benefit-icon {
+    padding: 1rem;
+    border-radius: 12px;
+    background: rgba(15, 118, 110, 0.05);
+    transition: all 0.3s ease;
+}
+
+.benefit-icon:hover {
+    background: rgba(15, 118, 110, 0.1);
+    transform: translateY(-2px);
+}
+
+.tier-card {
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.tier-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.form-control:focus {
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-500), var(--accent-400));
+    border: none;
+    padding: 0.75rem 2rem;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--primary-700), var(--accent-600));
+    transform: translateY(-1px);
+}
+</style>
+{% endblock %}

@@ -202,6 +202,11 @@ def create_booking(request: HttpRequest) -> HttpResponse:
                     send_mail(subject, body, None, [booking.email], fail_silently=True)
                 except Exception:
                     pass
+            # Award loyalty points
+            customer, points_awarded = LoyaltyService.award_booking_points(booking)
+            if customer and points_awarded > 0:
+                messages.success(request, f"Great! You earned {points_awarded} loyalty points for this booking!")
+            
             # Optional UX improvement: show a one-off success message
             # messages.success(request, "Booking created successfully.")
             return redirect('booking_success')     # always redirect after POST
@@ -325,6 +330,8 @@ from django.utils import timezone
 from django.db.models import Sum
 from .models import SlotCapacity
 from .models import WaitlistEntry, StaffRequirement
+from .models import Customer, LoyaltyTier, Reward, RewardRedemption, PointsTransaction
+from .loyalty_service import LoyaltyService
 
 def availability(request: HttpRequest) -> HttpResponse:
     """
@@ -427,3 +434,158 @@ def _try_promote_waitlist(desired_dt):
             available -= entry.party_size
         if available <= 0:
             break
+
+
+# Loyalty Program Views
+def loyalty_dashboard(request: HttpRequest) -> HttpResponse:
+    """
+    Customer loyalty dashboard showing points, tier, and available rewards.
+    """
+    if not request.user.is_authenticated:
+        return redirect('user_login')
+    
+    try:
+        customer = Customer.objects.get(email=request.user.email)
+        stats = LoyaltyService.get_customer_stats(customer)
+        
+        # Check for birthday bonus
+        LoyaltyService.award_birthday_bonus(customer)
+        
+        context = {
+            'customer': customer,
+            'stats': stats,
+            'recent_transactions': stats['recent_transactions'],
+            'available_rewards': stats['available_rewards'],
+            'next_tier': stats['next_tier'],
+            'points_to_next': stats['points_to_next'],
+        }
+        
+        return render(request, 'loyalty_dashboard.html', context)
+        
+    except Customer.DoesNotExist:
+        # Create customer profile if doesn't exist
+        customer, created = LoyaltyService.get_or_create_customer(
+            email=request.user.email,
+            first_name=request.user.first_name or request.user.username,
+            last_name=request.user.last_name or ''
+        )
+        return redirect('loyalty_dashboard')
+
+
+def rewards_catalog(request: HttpRequest) -> HttpResponse:
+    """
+    Display all available rewards for redemption.
+    """
+    if not request.user.is_authenticated:
+        return redirect('user_login')
+    
+    try:
+        customer = Customer.objects.get(email=request.user.email)
+        available_rewards = LoyaltyService.get_available_rewards(customer)
+        all_rewards = Reward.objects.filter(is_active=True).order_by('points_cost')
+        
+        context = {
+            'customer': customer,
+            'available_rewards': available_rewards,
+            'all_rewards': all_rewards,
+        }
+        
+        return render(request, 'rewards_catalog.html', context)
+        
+    except Customer.DoesNotExist:
+        return redirect('loyalty_dashboard')
+
+
+def redeem_reward(request: HttpRequest, reward_id: int) -> HttpResponse:
+    """
+    Redeem a specific reward for points.
+    """
+    if not request.user.is_authenticated:
+        return redirect('user_login')
+    
+    if request.method == 'POST':
+        try:
+            customer = Customer.objects.get(email=request.user.email)
+            reward = Reward.objects.get(id=reward_id)
+            
+            success, message = LoyaltyService.redeem_reward(customer, reward)
+            
+            if success:
+                messages.success(request, message)
+            else:
+                messages.error(request, message)
+                
+        except (Customer.DoesNotExist, Reward.DoesNotExist):
+            messages.error(request, "Customer or reward not found")
+    
+    return redirect('rewards_catalog')
+
+
+def loyalty_signup(request: HttpRequest) -> HttpResponse:
+    """
+    Sign up for the loyalty program.
+    """
+    if request.method == 'POST':
+        email = request.POST.get('email')
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        phone = request.POST.get('phone')
+        date_of_birth = request.POST.get('date_of_birth')
+        
+        if email:
+            customer, created = LoyaltyService.get_or_create_customer(
+                email=email,
+                first_name=first_name,
+                last_name=last_name,
+                phone=phone
+            )
+            
+            if date_of_birth:
+                customer.date_of_birth = date_of_birth
+                customer.save()
+            
+            if created:
+                messages.success(request, f"Welcome to BookEasy Rewards, {customer.first_name}!")
+            else:
+                messages.info(request, "You're already a member of BookEasy Rewards!")
+            
+            return redirect('loyalty_dashboard')
+    
+    return render(request, 'loyalty_signup.html')
+
+
+def loyalty_admin(request: HttpRequest) -> HttpResponse:
+    """
+    Admin view for loyalty program management.
+    """
+    if not request.user.is_staff:
+        return redirect('home')
+    
+    # Get loyalty program statistics
+    total_customers = Customer.objects.count()
+    active_customers = Customer.objects.filter(is_active=True).count()
+    total_points_awarded = PointsTransaction.objects.filter(
+        transaction_type='earned'
+    ).aggregate(total=Sum('points'))['total'] or 0
+    
+    tier_stats = []
+    for tier in LoyaltyTier.objects.all():
+        count = Customer.objects.filter(tier=tier).count()
+        tier_stats.append({
+            'tier': tier,
+            'count': count
+        })
+    
+    recent_transactions = PointsTransaction.objects.select_related(
+        'customer', 'booking'
+    ).order_by('-created_at')[:10]
+    
+    context = {
+        'total_customers': total_customers,
+        'active_customers': active_customers,
+        'total_points_awarded': total_points_awarded,
+        'tier_stats': tier_stats,
+        'recent_transactions': recent_transactions,
+    }
+    
+    return render(request, 'loyalty_admin.html', context)

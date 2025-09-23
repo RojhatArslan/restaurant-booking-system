@@ -1,5 +1,6 @@
 # backend/bookings/models.py
 from django.db import models
+from django.utils import timezone
 from datetime import time as t
 import uuid
 
@@ -113,3 +114,144 @@ class WaitlistEntry(models.Model):
 
     def __str__(self):
         return f"Waitlist {self.name} @ {self.desired_datetime} ({self.party_size})"
+
+
+# Loyalty Program Models
+class LoyaltyTier(models.Model):
+    """Customer loyalty tiers with different benefits."""
+    TIER_CHOICES = [
+        ('bronze', 'Bronze'),
+        ('silver', 'Silver'),
+        ('gold', 'Gold'),
+        ('platinum', 'Platinum'),
+    ]
+    
+    name = models.CharField(max_length=20, choices=TIER_CHOICES, unique=True)
+    min_points = models.PositiveIntegerField(default=0)
+    max_points = models.PositiveIntegerField(null=True, blank=True)
+    discount_percentage = models.PositiveIntegerField(default=0, help_text="Discount percentage for this tier")
+    priority_booking = models.BooleanField(default=False, help_text="Priority booking access")
+    free_dessert = models.BooleanField(default=False, help_text="Free dessert with booking")
+    birthday_reward = models.PositiveIntegerField(default=0, help_text="Bonus points on birthday")
+    color = models.CharField(max_length=7, default="#CD7F32", help_text="Hex color for tier display")
+    
+    class Meta:
+        ordering = ['min_points']
+    
+    def __str__(self):
+        return f"{self.get_name_display()} Tier ({self.min_points}+ points)"
+
+
+class Customer(models.Model):
+    """Customer profile for loyalty program."""
+    email = models.EmailField(unique=True)
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    phone_number = models.CharField(max_length=20, blank=True)
+    date_of_birth = models.DateField(null=True, blank=True)
+    total_points = models.PositiveIntegerField(default=0)
+    lifetime_points = models.PositiveIntegerField(default=0)
+    tier = models.ForeignKey(LoyaltyTier, on_delete=models.SET_NULL, null=True, blank=True)
+    join_date = models.DateTimeField(auto_now_add=True)
+    last_visit = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    
+    class Meta:
+        ordering = ['-total_points', 'last_name']
+    
+    def __str__(self):
+        return f"{self.first_name} {self.last_name} ({self.email})"
+    
+    def update_tier(self):
+        """Update customer tier based on total points."""
+        if self.total_points >= 1000:
+            tier_name = 'platinum'
+        elif self.total_points >= 500:
+            tier_name = 'gold'
+        elif self.total_points >= 200:
+            tier_name = 'silver'
+        else:
+            tier_name = 'bronze'
+        
+        try:
+            new_tier = LoyaltyTier.objects.get(name=tier_name)
+            if self.tier != new_tier:
+                self.tier = new_tier
+                self.save()
+        except LoyaltyTier.DoesNotExist:
+            pass
+    
+    def get_full_name(self):
+        return f"{self.first_name} {self.last_name}"
+
+
+class PointsTransaction(models.Model):
+    """Track all points earned and redeemed."""
+    TRANSACTION_TYPES = [
+        ('earned', 'Points Earned'),
+        ('redeemed', 'Points Redeemed'),
+        ('bonus', 'Bonus Points'),
+        ('expired', 'Points Expired'),
+    ]
+    
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='transactions')
+    transaction_type = models.CharField(max_length=10, choices=TRANSACTION_TYPES)
+    points = models.IntegerField()  # Can be negative for redemptions
+    description = models.CharField(max_length=200)
+    booking = models.ForeignKey(Bookings, on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.customer.get_full_name()} - {self.get_transaction_type_display()}: {self.points} points"
+
+
+class Reward(models.Model):
+    """Available rewards that customers can redeem."""
+    name = models.CharField(max_length=100)
+    description = models.TextField()
+    points_cost = models.PositiveIntegerField()
+    discount_percentage = models.PositiveIntegerField(default=0, help_text="Percentage discount")
+    discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Fixed discount amount")
+    is_active = models.BooleanField(default=True)
+    valid_from = models.DateTimeField(auto_now_add=True)
+    valid_until = models.DateTimeField(null=True, blank=True)
+    max_redemptions = models.PositiveIntegerField(null=True, blank=True, help_text="Max times this reward can be redeemed")
+    current_redemptions = models.PositiveIntegerField(default=0)
+    
+    class Meta:
+        ordering = ['points_cost']
+    
+    def __str__(self):
+        return f"{self.name} ({self.points_cost} points)"
+    
+    def is_available(self):
+        """Check if reward is still available for redemption."""
+        if not self.is_active:
+            return False
+        if self.valid_until and self.valid_until < timezone.now():
+            return False
+        if self.max_redemptions and self.current_redemptions >= self.max_redemptions:
+            return False
+        return True
+
+
+class RewardRedemption(models.Model):
+    """Track when customers redeem rewards."""
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='redemptions')
+    reward = models.ForeignKey(Reward, on_delete=models.CASCADE)
+    booking = models.ForeignKey(Bookings, on_delete=models.SET_NULL, null=True, blank=True)
+    points_used = models.PositiveIntegerField()
+    discount_applied = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    redeemed_at = models.DateTimeField(auto_now_add=True)
+    is_used = models.BooleanField(default=False)
+    used_at = models.DateTimeField(null=True, blank=True)
+    
+    class Meta:
+        ordering = ['-redeemed_at']
+    
+    def __str__(self):
+        return f"{self.customer.get_full_name()} redeemed {self.reward.name}"

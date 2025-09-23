@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}BookEasy Rewards Catalog{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="fas fa-gift me-2"></i>Rewards Catalog</h2>
+                    <p class="text-muted">Redeem your points for amazing rewards!</p>
+                </div>
+                <div class="text-end">
+                    <div class="loyalty-points-display">
+                        <h4 class="text-primary mb-0">{{ customer.total_points }}</h4>
+                        <small class="text-muted">Available Points</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Rewards -->
+    {% if available_rewards %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3"><i class="fas fa-check-circle text-success me-2"></i>Available for You</h4>
+        </div>
+    </div>
+    
+    <div class="row">
+        {% for reward in available_rewards %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 reward-card available">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 text-primary">{{ reward.name }}</h5>
+                    <span class="badge bg-success">Available</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">{{ reward.description }}</p>
+                    
+                    <div class="reward-details mb-3">
+                        {% if reward.discount_percentage > 0 %}
+                        <div class="detail-item">
+                            <i class="fas fa-percentage text-success me-2"></i>
+                            <strong>{{ reward.discount_percentage }}% discount</strong>
+                        </div>
+                        {% endif %}
+                        {% if reward.discount_amount > 0 %}
+                        <div class="detail-item">
+                            <i class="fas fa-dollar-sign text-success me-2"></i>
+                            <strong>${{ reward.discount_amount }} off</strong>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="points-cost">
+                            <span class="badge bg-primary fs-6">{{ reward.points_cost }} points</span>
+                        </div>
+                        <form method="post" action="{% url 'redeem_reward' reward.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success" 
+                                    onclick="return confirm('Redeem {{ reward.name }} for {{ reward.points_cost }} points?')">
+                                <i class="fas fa-gift me-2"></i>Redeem
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- All Rewards -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3"><i class="fas fa-list text-info me-2"></i>All Rewards</h4>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for reward in all_rewards %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 reward-card {% if reward in available_rewards %}available{% else %}unavailable{% endif %}">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 {% if reward in available_rewards %}text-primary{% else %}text-muted{% endif %}">
+                        {{ reward.name }}
+                    </h5>
+                    {% if reward in available_rewards %}
+                        <span class="badge bg-success">Available</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Not Available</span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">{{ reward.description }}</p>
+                    
+                    <div class="reward-details mb-3">
+                        {% if reward.discount_percentage > 0 %}
+                        <div class="detail-item">
+                            <i class="fas fa-percentage text-success me-2"></i>
+                            <strong>{{ reward.discount_percentage }}% discount</strong>
+                        </div>
+                        {% endif %}
+                        {% if reward.discount_amount > 0 %}
+                        <div class="detail-item">
+                            <i class="fas fa-dollar-sign text-success me-2"></i>
+                            <strong>${{ reward.discount_amount }} off</strong>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="points-cost">
+                            <span class="badge {% if reward in available_rewards %}bg-primary{% else %}bg-secondary{% endif %} fs-6">
+                                {{ reward.points_cost }} points
+                            </span>
+                        </div>
+                        {% if reward in available_rewards %}
+                        <form method="post" action="{% url 'redeem_reward' reward.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success" 
+                                    onclick="return confirm('Redeem {{ reward.name }} for {{ reward.points_cost }} points?')">
+                                <i class="fas fa-gift me-2"></i>Redeem
+                            </button>
+                        </form>
+                        {% else %}
+                        <button class="btn btn-outline-secondary" disabled>
+                            <i class="fas fa-lock me-2"></i>Need {{ reward.points_cost|add:0|sub:customer.total_points }} more points
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Back to Dashboard -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{% url 'loyalty_dashboard' %}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.loyalty-points-display {
+    background: linear-gradient(135deg, var(--primary-50), var(--accent-100));
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 118, 110, 0.1);
+}
+
+.reward-card {
+    transition: all 0.3s ease;
+    border: 1px solid rgba(15, 118, 110, 0.1);
+}
+
+.reward-card.available {
+    border-color: rgba(15, 118, 110, 0.2);
+}
+
+.reward-card.available:hover {
+    border-color: rgba(15, 118, 110, 0.4);
+    box-shadow: 0 8px 25px rgba(15, 118, 110, 0.15);
+    transform: translateY(-4px);
+}
+
+.reward-card.unavailable {
+    opacity: 0.7;
+    border-color: rgba(0, 0, 0, 0.1);
+}
+
+.reward-details {
+    background: rgba(15, 118, 110, 0.05);
+    padding: 0.75rem;
+    border-radius: 8px;
+}
+
+.detail-item {
+    margin-bottom: 0.5rem;
+}
+
+.detail-item:last-child {
+    margin-bottom: 0;
+}
+
+.points-cost .badge {
+    font-size: 1rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.card-header {
+    background: rgba(15, 118, 110, 0.05);
+    border-bottom: 1px solid rgba(15, 118, 110, 0.1);
+}
+</style>
+{% endblock %}
