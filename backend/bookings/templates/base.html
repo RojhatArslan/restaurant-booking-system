@@ -21,8 +21,8 @@
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <div class="container-fluid px-3">
+    <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+        <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
                 <img src="{% static 'BookEasy Logo with Abstract Checkmark.png' %}" alt="BookEasy" class="brand-logo">
                 <span class="brand-name">BookEasy</span>
@@ -87,7 +87,7 @@
     </nav>
 
     <!-- Main Content -->
-    <main class="flex-grow-1">
+    <main class="flex-grow-1" style="padding-top: 60px;">
         <div class="container-fluid px-3 py-2">
             {% block content %}{% endblock %}
         </div>
