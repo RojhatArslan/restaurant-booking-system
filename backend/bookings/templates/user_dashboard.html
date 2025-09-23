@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard - BookEasy{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary">My Dashboard</h2>
+                <div>
+                    <span class="text-muted">Welcome, {{ user.username }}!</span>
+                    <a href="{% url 'user_logout' %}" class="btn btn-outline-secondary btn-sm ms-2">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h4>{{ total_bookings }}</h4>
+                    <p class="mb-0">Total Bookings</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h4>{{ upcoming_bookings|length }}</h4>
+                    <p class="mb-0">Upcoming</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <a href="{% url 'create_booking' %}" class="text-white text-decoration-none">
+                        <h4><i class="fas fa-plus"></i></h4>
+                        <p class="mb-0">New Booking</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Upcoming Bookings -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar-check"></i> Upcoming Bookings</h5>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_bookings %}
+                        {% for booking in upcoming_bookings %}
+                            <div class="border-bottom pb-3 mb-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">{{ booking.booking_datetime|date:"M d, Y" }} at {{ booking.booking_datetime|time:"H:i" }}</h6>
+                                        <p class="text-muted mb-1">Party of {{ booking.party_size }}</p>
+                                        <span class="badge bg-success">{{ booking.status|title }}</span>
+                                    </div>
+                                    <div class="text-end">
+                                        <a href="{% url 'manage_booking' booking.manage_token %}" class="btn btn-sm btn-outline-primary">Manage</a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center py-3">No upcoming bookings</p>
+                        <div class="text-center">
+                            <a href="{% url 'create_booking' %}" class="btn btn-primary">Make a Booking</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Past Bookings -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Recent History</h5>
+                </div>
+                <div class="card-body">
+                    {% if past_bookings %}
+                        {% for booking in past_bookings %}
+                            <div class="border-bottom pb-3 mb-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">{{ booking.booking_datetime|date:"M d, Y" }} at {{ booking.booking_datetime|time:"H:i" }}</h6>
+                                        <p class="text-muted mb-1">Party of {{ booking.party_size }}</p>
+                                        <span class="badge bg-secondary">{{ booking.status|title }}</span>
+                                    </div>
+                                    <div class="text-end">
+                                        <small class="text-muted">{{ booking.booking_datetime|timesince }} ago</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center py-3">No booking history</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <a href="{% url 'create_booking' %}" class="btn btn-primary w-100 mb-2">
+                                <i class="fas fa-plus"></i> New Booking
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'availability' %}" class="btn btn-outline-primary w-100 mb-2">
+                                <i class="fas fa-calendar"></i> View Availability
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary w-100 mb-2">
+                                <i class="fas fa-home"></i> Homepage
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'user_logout' %}" class="btn btn-outline-danger w-100 mb-2">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

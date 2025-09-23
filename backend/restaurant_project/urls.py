@@ -32,6 +32,9 @@ urlpatterns = [
     path('cancel/<uuid:token>/', views.cancel_booking, name='cancel_booking'),
     path('accounts/', include('django.contrib.auth.urls')),  # login, logout, password management
     path('register/', views.register, name='register'),
+    path('login/', views.user_login, name='user_login'),
+    path('logout/', views.user_logout, name='user_logout'),
+    path('dashboard/', views.user_dashboard, name='user_dashboard'),
     path('staff-dashboard/', views.staff_dashboard, name='staff_dashboard'),
 ]
 

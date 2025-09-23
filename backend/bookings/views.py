@@ -20,8 +20,10 @@ from .forms import RestaurantConfigForm
 from .models import RestaurantConfig
 
 
-from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth import login as auth_login
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.contrib.auth import login as auth_login, logout as auth_logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.core.mail import send_mail
 from django.urls import reverse
 from django.conf import settings
@@ -50,6 +52,68 @@ def admin_entry(request: HttpRequest) -> HttpResponse:
     University note: This is a simple navigation helper, not access control.
     """
     return render(request, 'admin_entry.html')
+
+
+def user_login(request: HttpRequest) -> HttpResponse:
+    """
+    Custom login view with better UX than Django's default.
+    Redirects to user dashboard or admin based on user type.
+    """
+    if request.user.is_authenticated:
+        return redirect('user_dashboard')
+    
+    if request.method == 'POST':
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            auth_login(request, user)
+            # Redirect based on user type (staff vs regular user)
+            if user.is_staff:
+                return redirect('admin:index')  # Django admin
+            else:
+                return redirect('user_dashboard')
+    else:
+        form = AuthenticationForm()
+    
+    return render(request, 'login.html', {'form': form})
+
+
+@login_required
+def user_dashboard(request: HttpRequest) -> HttpResponse:
+    """
+    User dashboard showing their bookings and quick actions.
+    Only accessible to logged-in users.
+    """
+    # Get user's bookings (if they have any associated with their email)
+    user_bookings = Bookings.objects.filter(email=request.user.email).order_by('-booking_datetime')
+    
+    # Get upcoming bookings (next 30 days)
+    from datetime import timedelta
+    upcoming = user_bookings.filter(
+        booking_datetime__gte=timezone.now(),
+        booking_datetime__lte=timezone.now() + timedelta(days=30),
+        status='confirmed'
+    )[:5]
+    
+    # Get past bookings for history
+    past_bookings = user_bookings.filter(
+        booking_datetime__lt=timezone.now()
+    )[:5]
+    
+    context = {
+        'upcoming_bookings': upcoming,
+        'past_bookings': past_bookings,
+        'total_bookings': user_bookings.count(),
+    }
+    return render(request, 'user_dashboard.html', context)
+
+
+def user_logout(request: HttpRequest) -> HttpResponse:
+    """
+    Logout view that redirects to home page.
+    """
+    auth_logout(request)
+    return redirect('home')
 
 
 def home(request: HttpRequest) -> HttpResponse:

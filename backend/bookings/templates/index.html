@@ -1,12 +1,125 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="hero-section">
+<!-- Hero Section -->
+<div class="hero-section fade-in-up">
     <h1 class="hero-title">Welcome to BookEasy</h1>
-    <p class="hero-subtitle">Reserve your table easily online with our modern booking system</p>
-    <div class="d-flex gap-3 justify-content-center flex-wrap">
-        <a href="{% url 'availability' %}" class="btn btn-primary btn-lg">Check availability</a>
-        <a href="{% url 'create_booking' %}" class="btn btn-outline-secondary btn-lg">Book now</a>
+    <p class="hero-subtitle">Experience seamless table reservations with our modern, intuitive booking system. Reserve your perfect dining experience in just a few clicks.</p>
+    <div class="hero-cta">
+        <a href="{% url 'availability' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-calendar-check me-2"></i>Check Availability
+        </a>
+        <a href="{% url 'create_booking' %}" class="btn btn-outline-primary btn-lg">
+            <i class="fas fa-utensils me-2"></i>Book Now
+        </a>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container mt-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-clock fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">Real-Time Availability</h5>
+                    <p class="card-text">See live seat availability and book instantly with our real-time system.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-mobile-alt fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">Mobile Friendly</h5>
+                    <p class="card-text">Book from anywhere with our responsive design that works perfectly on all devices.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-shield-alt fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">Secure & Reliable</h5>
+                    <p class="card-text">Your data is protected with enterprise-grade security and reliable booking management.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Bookings Section -->
+{% if recent %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-users me-2"></i>Recent Bookings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for booking in recent %}
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 bg-light rounded-3">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">{{ booking.name|slice:":1" }}*** just booked</h6>
+                                    <small class="text-muted">{{ booking.booking_datetime|date:"M d, Y" }} at {{ booking.booking_datetime|time:"H:i" }}</small>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <span class="badge bg-success">{{ booking.party_size }} people</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Quick Stats Section -->
+<div class="container mt-5 mb-5">
+    <div class="row g-4">
+        <div class="col-md-3 col-6">
+            <div class="text-center">
+                <div class="display-6 text-primary fw-bold">500+</div>
+                <div class="text-muted">Happy Customers</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="text-center">
+                <div class="display-6 text-primary fw-bold">24/7</div>
+                <div class="text-muted">Online Booking</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="text-center">
+                <div class="display-6 text-primary fw-bold">99%</div>
+                <div class="text-muted">Success Rate</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="text-center">
+                <div class="display-6 text-primary fw-bold">5★</div>
+                <div class="text-muted">Customer Rating</div>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}
