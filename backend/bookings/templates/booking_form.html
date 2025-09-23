@@ -2,12 +2,42 @@
 {% block title %}Book a Slot{% endblock %}
 {% block content %}
 <h2 class="mb-3">Book a Slot</h2>
+
+<div class="card mb-3">
+  <div class="card-header">Choose a date</div>
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-auto">
+        <input type="date" name="date" value="{{ target_date|date:'Y-m-d' }}" class="form-control" />
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-outline-secondary" type="submit">Show slots</button>
+      </div>
+    </form>
+    {% if slot_rows %}
+    <div class="mt-3 d-flex flex-wrap gap-2">
+      {% for s in slot_rows %}
+        {% if s.remaining > 0 %}
+          <a class="btn btn-sm btn-primary" href="?date={{ target_date|date:'Y-m-d' }}&datetime={{ s.prefill_iso }}">{{ s.time|time:'H:i' }} <span class="badge text-bg-light">{{ s.remaining }}</span></a>
+        {% else %}
+          <span class="btn btn-sm btn-secondary disabled">{{ s.time|time:'H:i' }} Full</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="text-muted mt-2">No slots configured for this date.</div>
+    {% endif %}
+  </div>
+</div>
 <form method="POST" class="row g-3">
   {% csrf_token %}
+  <!-- honeypot field (hidden) -->
+  <div style="display:none">Website: <input type="text" name="website" autocomplete="off"></div>
   {{ form.non_field_errors }}
   <div class="col-12">{{ form.name.label_tag }} {{ form.name }} {{ form.name.errors }}</div>
   <div class="col-12">{{ form.email.label_tag }} {{ form.email }} {{ form.email.errors }}</div>
   <div class="col-12">{{ form.phone_number.label_tag }} {{ form.phone_number }} {{ form.phone_number.errors }}</div>
+  <div class="col-12">{{ form.party_size.label_tag }} {{ form.party_size }} {{ form.party_size.errors }}</div>
   <div class="col-12">{{ form.booking_datetime.label_tag }} {{ form.booking_datetime }} {{ form.booking_datetime.errors }}</div>
   <div class="col-12">{{ form.status.label_tag }} {{ form.status }} {{ form.status.errors }}</div>
   <div class="col-12"><button class="btn btn-success">Create Booking</button></div>

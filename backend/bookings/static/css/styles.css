@@ -1,0 +1,233 @@
+/* BookEasy Brand Colors - Modern Restaurant Theme */
+:root {
+  --primary-900: #1a365d;      /* Deep navy blue */
+  --primary-700: #2c5282;      /* Medium blue */
+  --primary-500: #3182ce;      /* Bright blue */
+  --primary-100: #ebf8ff;      /* Light blue background */
+  --accent-600: #d69e2e;       /* Warm gold accent */
+  --accent-400: #f6e05e;       /* Light gold */
+  --success-600: #38a169;      /* Success green */
+  --warning-500: #ed8936;      /* Warning orange */
+  --text-900: #1a202c;         /* Dark text */
+  --text-600: #4a5568;         /* Medium text */
+  --text-400: #718096;         /* Light text */
+  --bg-50: #f7fafc;            /* Very light background */
+  --bg-100: #edf2f7;           /* Light background */
+}
+
+body {
+  background: var(--bg-50);
+  color: var(--text-900);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Navbar styling */
+nav {
+  background: white;
+  border-bottom: 1px solid var(--bg-100);
+  padding: 1rem 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+nav a { 
+  color: var(--text-600); 
+  text-decoration: none; 
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+nav a:hover { 
+  color: var(--primary-700); 
+  text-decoration: none;
+}
+
+.brand-logo {
+  height: 32px;
+  width: auto;
+  margin-right: 0.5rem;
+}
+
+.brand-name {
+  font-weight: 700;
+  color: var(--primary-900);
+  font-size: 1.25rem;
+}
+
+.btn-primary {
+  background-color: var(--primary-700);
+  border-color: var(--primary-700);
+  font-weight: 600;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+.btn-primary:hover { 
+  background-color: var(--primary-900); 
+  border-color: var(--primary-900); 
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(44, 82, 130, 0.3);
+}
+
+.btn-outline-secondary { 
+  color: var(--primary-700); 
+  border-color: var(--primary-700); 
+  font-weight: 500;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+.btn-outline-secondary:hover { 
+  color: white; 
+  background-color: var(--primary-700); 
+  border-color: var(--primary-700);
+}
+
+.btn-success {
+  background-color: var(--success-600);
+  border-color: var(--success-600);
+  border-radius: 8px;
+}
+
+.list-group-item { 
+  background-color: white; 
+  border: 1px solid var(--bg-100);
+  transition: all 0.2s ease;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+.list-group-item:hover {
+  background-color: var(--primary-100);
+  border-color: var(--primary-500);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.badge.text-bg-success { 
+  background-color: var(--success-600) !important; 
+  color: white !important;
+}
+.badge.text-bg-warning { 
+  background-color: var(--warning-500) !important; 
+  color: white !important;
+}
+.badge.text-bg-light {
+  background-color: var(--bg-100) !important;
+  color: var(--text-600) !important;
+}
+
+.card { 
+  border: 1px solid var(--bg-100); 
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.2s ease;
+  background: white;
+}
+.card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+.card-header { 
+  background: var(--primary-100); 
+  color: var(--primary-900); 
+  font-weight: 700;
+  border-bottom: 1px solid var(--bg-100);
+  border-radius: 12px 12px 0 0 !important;
+}
+.card-title { 
+  color: var(--primary-900); 
+  font-weight: 700;
+}
+
+/* Additional styling */
+.container {
+  max-width: 1200px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-900);
+  font-weight: 700;
+}
+
+.text-muted {
+  color: var(--text-400) !important;
+}
+
+/* Slot buttons styling */
+.btn-sm {
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  margin: 0.25rem;
+}
+
+.btn-sm:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Form styling */
+.form-control {
+  border: 1px solid var(--bg-100);
+  border-radius: 8px;
+  transition: border-color 0.2s ease;
+  padding: 0.75rem;
+}
+.form-control:focus {
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+}
+
+/* Hero section */
+.hero-section {
+  background: linear-gradient(135deg, var(--primary-100) 0%, var(--bg-50) 100%);
+  border-radius: 16px;
+  padding: 3rem 2rem;
+  margin: 2rem 0;
+  text-align: center;
+}
+
+.hero-title {
+  color: var(--primary-900);
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+
+.hero-subtitle {
+  color: var(--text-600);
+  font-size: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+/* Mini calendar styling */
+.mini-calendar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.mini-calendar .btn {
+  border-radius: 8px;
+  font-weight: 500;
+  min-width: 80px;
+}
+
+/* Alert styling */
+.alert-info {
+  background-color: var(--primary-100);
+  border-color: var(--primary-500);
+  color: var(--primary-900);
+  border-radius: 8px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 2rem;
+  }
+  
+  .hero-section {
+    padding: 2rem 1rem;
+  }
+  
+  .mini-calendar {
+    justify-content: center;
+  }
+}

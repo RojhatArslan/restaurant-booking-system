@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Staffing recommendations</h2>
+{% for d in days %}
+  <h4 class="mt-4">{{ d.date|date:'D, d M Y' }}</h4>
+  {% if d.rows %}
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Time</th><th>Seats</th><th>Barmen</th><th>Waiters</th><th>Runners</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in d.rows %}
+        <tr>
+          <td>{{ r.time|time:'H:i' }}</td>
+          <td>
+            {{ r.seats }}
+            {% if r.understaffed %}
+              <span class="badge text-bg-warning">Alert</span>
+            {% endif %}
+          </td>
+          <td>{{ r.barmen }}</td>
+          <td>{{ r.waiters }}</td>
+          <td>{{ r.runners }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="text-muted">No configured slots for this day.</div>
+  {% endif %}
+{% endfor %}
+{% endblock %}
+
+

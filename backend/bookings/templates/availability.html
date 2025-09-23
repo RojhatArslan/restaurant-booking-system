@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Availability</h2>
+
+<div class="card mb-4">
+  <div class="card-header">Choose a date</div>
+  <div class="card-body">
+    <div class="mini-calendar">
+      {% for d in days %}
+        <a class="btn btn-sm {% if d.selected %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+           href="?date={{ d.date|date:'Y-m-d' }}">{{ d.date|date:'D d' }}
+           <span class="badge text-bg-light ms-1">{{ d.remaining }}</span></a>
+      {% endfor %}
+    </div>
+    <small class="text-muted d-block mt-2">Numbers show total seats remaining for the day.</small>
+  </div>
+</div>
+
+<form method="get" class="row g-3 mb-3">
+  <div class="col-auto">
+    <label for="date" class="col-form-label">Choose date</label>
+  </div>
+  <div class="col-auto">
+    <input type="date" id="date" name="date" value="{{ target_date|date:'Y-m-d' }}" class="form-control" />
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-primary" type="submit">Show</button>
+  </div>
+  <div class="col-auto">
+    <a class="btn btn-outline-secondary" href="{% url 'create_booking' %}">Book without selecting</a>
+  </div>
+  <div class="col-auto">
+    <a class="btn btn-outline-secondary" href="{% url 'home' %}">Back</a>
+  </div>
+</form>
+
+{% if slots %}
+<div class="list-group">
+  {% for s in slots %}
+    <div class="list-group-item d-flex justify-content-between align-items-center">
+      <div>
+        <strong>{{ s.time|time:'H:i' }}</strong>
+        {% if s.remaining > 5 %}
+          <span class="badge text-bg-success ms-2">{{ s.remaining }} left</span>
+        {% elif s.remaining > 0 %}
+          <span class="badge text-bg-warning ms-2">{{ s.remaining }} left</span>
+        {% else %}
+          <span class="badge text-bg-secondary ms-2">Full</span>
+        {% endif %}
+        <span class="text-muted ms-2">/ {{ s.max }}</span>
+      </div>
+      <div>
+        {% if s.remaining > 0 %}
+          <a class="btn btn-sm btn-success" href="{% url 'create_booking' %}?datetime={{ s.prefill_iso }}">Select</a>
+        {% else %}
+          <form class="d-inline" method="post" action="{% url 'join_waitlist' %}">
+            {% csrf_token %}
+            <input type="hidden" name="desired_datetime" value="{{ s.prefill_iso }}" />
+            <input type="hidden" name="party_size" value="2" />
+            <button class="btn btn-sm btn-outline-primary" type="submit">Join waitlist</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+  {% if not slots %}
+    <div class="alert alert-info mt-3">No slots configured for this day.</div>
+  {% endif %}
+</div>
+{% else %}
+  <div class="alert alert-info">No slots configured for this day.</div>
+{% endif %}
+
+{% endblock %}
+
+

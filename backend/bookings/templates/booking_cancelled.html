@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="alert alert-info mt-3">
+  Your booking for {{ booking.booking_datetime|date:'D, d M Y H:i' }} has been cancelled.
+  <div class="mt-3"><a class="btn btn-primary" href="{% url 'home' %}">Back to home</a></div>
+</div>
+{% endblock %}
+
+
+
