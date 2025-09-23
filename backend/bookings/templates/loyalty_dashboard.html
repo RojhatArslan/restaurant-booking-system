@@ -37,7 +37,7 @@
                     <div class="mt-3">
                         <div class="progress" style="height: 8px;">
                             <div class="progress-bar" role="progressbar" 
-                                 style="width: {{ customer.total_points|floatformat:0|add:0|mul:100|div:next_tier.min_points }}%; background: linear-gradient(90deg, var(--primary-500), var(--accent-400));">
+                                 style="width: {% widthratio customer.total_points next_tier.min_points 100 %}%; background: linear-gradient(90deg, var(--primary-500), var(--accent-400));">
                             </div>
                         </div>
                         <small class="text-muted mt-1 d-block">
