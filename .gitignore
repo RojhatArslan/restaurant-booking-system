@@ -1,0 +1,45 @@
+# Django .gitignore file
+# This file tells Git which files to ignore (not track)
+
+# Database files (contain sensitive data and change constantly)
+*.sqlite3
+*.db
+*.sqlite
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environment
+venv/
+env/
+ENV/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Django specific
+*.log
+local_settings.py
+media/
+staticfiles/
+
+# Environment variables (contain secrets)
+.env
+.env.local
+
+# Node modules (if using frontend build tools)
+node_modules/
+
+# Coverage reports
+htmlcov/
+.coverage
